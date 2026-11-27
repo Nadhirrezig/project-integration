@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/print-button";
 import { requireSession } from "@/lib/auth";
 import { aujourdhuiUTC, formatDate, versInputDate } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
-import { CRENEAUX } from "@/lib/referentiels";
+import { CRENEAUX, dureeHeures } from "@/lib/referentiels";
 import { cn } from "@/lib/utils";
 import { AjouterSeanceDialog, FormationSelect } from "./edt-client";
 
@@ -50,7 +50,7 @@ export default async function EmploiDuTempsPage({ searchParams }: { searchParams
   const cle = (d: Date, h: string) => `${versInputDate(d)}|${h}`;
   const parCase = new Map(seances.map((s) => [cle(s.date, s.heureDebut), s]));
   const lien = (numero: number) => `/emploi-du-temps?formation=${formation.id}&semaine=${numero}`;
-  const totalHeures = seances.length * 1.5;
+  const totalHeures = seances.reduce((t, s) => t + dureeHeures(s.heureDebut, s.heureFin), 0);
 
   return (
     <div className="space-y-4">
@@ -157,7 +157,7 @@ export default async function EmploiDuTempsPage({ searchParams }: { searchParams
       </Card>
 
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground print:hidden">
-        <span>{seances.length} séance(s) · {totalHeures} h cette semaine</span>
+        <span>{seances.length} séance(s) · {totalHeures.toLocaleString("fr-FR")} h cette semaine</span>
         <span className="flex items-center gap-1"><BookCheck className="size-3.5 text-emerald-600" /> journal rempli</span>
         <span className="flex items-center gap-1"><UserX className="size-3.5 text-red-600" /> enseignant absent</span>
         <Badge variant="outline">Cliquez sur une case vide pour planifier une séance</Badge>
