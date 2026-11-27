@@ -20,7 +20,7 @@ export type FormationValeurs = {
 };
 
 const LIBELLES: Record<string, string> = {
-  TSIG: "Technicien Supérieur en Informatique de Gestion",
+  TSIG: "Technicien Soutien en Informatique de Gestion",
   ATBIG: "Agent Technique en Bureautique et Informatique de Gestion",
   CAPI: "Certificat d'Aptitude Professionnelle en Informatique",
 };

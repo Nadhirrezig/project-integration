@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar nomCentre={parametre?.nomCentre ?? "Centre de formation"} />
       <div className="min-w-0 flex-1">
         <Topbar nomAdmin={utilisateur?.nom ?? session.nom} />
-        <main className="p-8">{children}</main>
+        <main className="p-8 print:p-0">{children}</main>
       </div>
     </div>
   );

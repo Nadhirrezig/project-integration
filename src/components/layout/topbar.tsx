@@ -23,7 +23,7 @@ export function Topbar({ nomAdmin }: { nomAdmin: string }) {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-white px-8">
+    <header className="sticky top-0 z-10 flex h-16 print:hidden items-center justify-between border-b bg-white px-8">
       <h1 className="text-lg font-semibold text-primary">{titrePage(pathname)}</h1>
       <div className="flex items-center gap-4">
         <span className="flex items-center gap-2 text-sm text-muted-foreground">

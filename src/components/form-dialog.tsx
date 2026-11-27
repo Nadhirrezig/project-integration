@@ -18,10 +18,11 @@ type Props = {
   submitLabel?: string;
   children: (state: ActionResult) => React.ReactNode;
   className?: string;
+  onSuccess?: (res: ActionResult) => void;
 };
 
 /** Boîte de dialogue contenant un formulaire relié à une Server Action (toast + fermeture en cas de succès). */
-export function FormDialog({ trigger, title, description, action, submitLabel = "Enregistrer", children, className }: Props) {
+export function FormDialog({ trigger, title, description, action, submitLabel = "Enregistrer", children, className, onSuccess }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -32,7 +33,7 @@ export function FormDialog({ trigger, title, description, action, submitLabel = 
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         {/* Le formulaire est démonté à la fermeture : son état repart de zéro à chaque ouverture */}
-        <FormContent action={action} submitLabel={submitLabel} onSuccess={() => setOpen(false)}>
+        <FormContent action={action} submitLabel={submitLabel} onSuccess={(res) => { setOpen(false); onSuccess?.(res); }}>
           {children}
         </FormContent>
       </DialogContent>
@@ -42,7 +43,7 @@ export function FormDialog({ trigger, title, description, action, submitLabel = 
 
 function FormContent({
   action, submitLabel, onSuccess, children,
-}: { action: Action; submitLabel: string; onSuccess: () => void; children: (state: ActionResult) => React.ReactNode }) {
+}: { action: Action; submitLabel: string; onSuccess: (res: ActionResult) => void; children: (state: ActionResult) => React.ReactNode }) {
   const [state, onSubmit, pending] = useFormAction(action, onSuccess);
 
   return (

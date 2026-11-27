@@ -10,7 +10,7 @@ export function Sidebar({ nomCentre }: { nomCentre: string }) {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 shrink-0 bg-sidebar text-sidebar-foreground">
+    <aside className="w-64 shrink-0 bg-sidebar text-sidebar-foreground print:hidden">
       <div className="sticky top-0 flex h-screen flex-col">
       <div className="flex items-center gap-3 border-b border-sidebar-border px-5 py-5">
         <div className="flex size-9 items-center justify-center rounded-md bg-white/10">

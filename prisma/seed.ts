@@ -50,6 +50,9 @@ const ENSEIGNANTS = [
     cv: "Doctorante en intelligence artificielle (FST). Expérience en Python, apprentissage automatique et analyse de données.", heures: 120 },
   { nom: "Hammami", prenom: "Walid", cin: "09876543", adresse: "9 Rue Ali Belhouane, Bizerte", telephone: "26333444", email: "walid.hammami@gmail.com", specialite: "Cybersécurité",
     cv: "Ingénieur sécurité informatique. Certifié CEH. 5 ans d'expérience en audit de sécurité des systèmes d'information.", heures: 150 },
+  // Demande refusée
+  { nom: "Ben Amor", prenom: "Sami", cin: "08765432", adresse: "21 Rue Ibn Rachiq, Kairouan", telephone: "23444555", email: "sami.benamor@gmail.com", specialite: "Électronique",
+    cv: "Technicien supérieur en électronique. 3 ans de maintenance de cartes électroniques.", heures: 80 },
 ];
 
 // Matières : [nom, nbHeuresTotal, index enseignant, leçons]
@@ -79,7 +82,7 @@ const FORMATIONS: {
   modules: { nom: string; matieres: string[] }[];
 }[] = [
   {
-    code: "TSIG", libelle: "Technicien Supérieur en Informatique de Gestion", duree: 36, niveau: "Baccalauréat", salle: "Salle A1",
+    code: "TSIG", libelle: "Technicien Soutien en Informatique de Gestion", duree: 36, niveau: "Baccalauréat", salle: "Salle A1",
     modules: [
       { nom: "Programmation", matieres: ["Algorithmique", "Programmation C", "Programmation orientée objet (Java)", "Programmation Web"] },
       { nom: "Bases de données et systèmes", matieres: ["Bases de données relationnelles (SQL)", "Systèmes d'exploitation", "Réseaux informatiques"] },
@@ -164,18 +167,21 @@ async function main() {
     data: { id: 1, nomCentre: "Centre de Formation Informatique", tauxHoraire: 15 },
   });
 
-  // Enseignants + demandes d'enseignement (6 acceptées, 2 en attente)
+  // Enseignants + demandes d'enseignement (6 acceptées, 2 en attente, 1 refusée)
   const enseignants = [];
   for (const [i, e] of ENSEIGNANTS.entries()) {
     const accepte = i < 6;
+    const refuse = i === 8;
     enseignants.push(
       await prisma.enseignant.create({
         data: {
           nom: e.nom, prenom: e.prenom, cin: e.cin, adresse: e.adresse, telephone: e.telephone, email: e.email, specialite: e.specialite,
           demandesEnseignement: {
             create: {
-              dateDemande: accepte ? d(`2026-07-${String(1 + i * 3).padStart(2, "0")}`) : d(`2026-11-0${3 + i - 6}`),
-              cv: e.cv, nbHeuresPropose: e.heures, etat: accepte ? "ACCEPTEE" : "EN_ATTENTE",
+              dateDemande: accepte ? d(`2026-07-${String(1 + i * 3).padStart(2, "0")}`) : refuse ? d("2026-08-20") : d(`2026-11-0${3 + i - 6}`),
+              cv: e.cv, nbHeuresPropose: e.heures,
+              etat: accepte ? "ACCEPTEE" : refuse ? "REFUSEE" : "EN_ATTENTE",
+              motifRefus: refuse ? "Profil ne correspondant pas aux matières du centre" : null,
             },
           },
         },
@@ -253,7 +259,7 @@ async function main() {
     if (rep.etat === "ACCEPTEE") inscrits[rep.formation].push(etudiant.id);
   }
 
-  // Séances des 10 premières semaines (lundi → vendredi, 3 créneaux), jusqu'à la semaine en cours.
+  // Séances des 12 premières semaines (lundi → vendredi, 3 créneaux), jusqu'à la semaine en cours.
   // Le journal de classe n'est rempli que pour les séances antérieures à aujourd'hui.
   // R6b : une matière au plus une fois par jour et par formation ; un enseignant n'est jamais à deux endroits à la fois.
   const curseur: Record<string, number> = {};
@@ -262,7 +268,7 @@ async function main() {
   const maintenant = new Date();
   const aujourdHui = new Date(Date.UTC(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate()));
 
-  for (let s = 0; s < 10; s++) {
+  for (let s = 0; s < 12; s++) {
     for (let jour = 0; jour < 5; jour++) {
       const utiliseesAujourdhui: Record<string, Set<string>> = {};
       for (const [c, creneau] of CRENEAUX.entries()) {
